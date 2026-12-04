@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konnect — Actualizador Masivo de Reserva Anticipada</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      background: var(--card);
+      padding: 16px 24px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .badge-session {
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .badge-session.active {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Formularios */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"] {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Botones */
+    button {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    /* Alertas */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    /* Barra de herramientas de tabla */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .search-box {
+      min-width: 260px;
+      max-width: 360px;
+    }
+
+    .counter-pill {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Tabla */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 460px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 2;
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    .day-pill {
+      display: inline-block;
+      padding: 1px 5px;
+      margin-right: 2px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .status-active { background: #dcfce7; color: #166534; }
+    .status-inactive { background: #f1f5f9; color: #475569; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-ok { background: #dcfce7; color: #166534; }
+    .status-err { background: #fee2e2; color: #991b1b; }
+
+    /* Panel de ejecución */
+    .batch-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .advanced-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .progress-container {
+      margin-top: 16px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    pre.json-preview {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      max-height: 280px;
+      overflow: auto;
+      margin-top: 14px;
+    }
+
+    /* Modal HTML nativo */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+
+    .modal-box h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Panel de configuración */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .config-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .config-section h3 {
+      font-size: 0.95rem;
+      color: #1e293b;
+    }
+
+    .config-section small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .days-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .compare-table {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .compare-table th { background: #f1f5f9; }
+    .compare-table td.changed { background: #fef3c7; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Konnect — Actualización Masiva de Reserva Anticipada</h1>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="sessionBadge" class="badge-session">Sin sesión</span>
+        <button id="btnLogout" class="btn-secondary hidden" type="button">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <!-- PASO 1: LOGIN -->
+    <section id="step1Card" class="card">
+      <h2>Paso 1 — Iniciar sesión en Konnect</h2>
+      <form id="loginForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="baseUrl">URL base de la API</label>
+            <input type="url" id="baseUrl" value="https://api-fertest.konnectgo.cl" required />
+          </div>
+          <div class="form-group">
+            <label for="username">Usuario</label>
+            <input type="text" id="username" placeholder="Ej: csalgado" required />
+          </div>
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="••••••••" required />
+          </div>
+        </div>
+        <button type="submit" id="btnLogin" class="btn-primary">Ingresar</button>
+      </form>
+
+      <!-- Fallback manual por si CORS bloquea la lectura del header -->
+      <div id="manualTokenBox" class="hidden" style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed #cbd5e1;">
+        <div class="form-group" style="max-width: 600px;">
+          <label for="manualTokenInput">Token Bearer manual (si CORS oculta el header de respuesta)</label>
+          <div style="display:flex; gap:10px;">
+            <input type="text" id="manualTokenInput" placeholder="Pega aquí el token (sin la palabra Bearer)" />
+            <button type="button" id="btnUseManualToken" class="btn-primary">Usar token</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loginAlert" class="alert hidden"></div>
+    </section>
+
+    <!-- PASO 2: LISTAR PROGRAMADOS -->
+    <section id="step2Card" class="card hidden">
+      <h2>
+        <span>Paso 2 — Servicios Programados</span>
+        <button type="button" id="btnReloadServices" class="btn-secondary">Recargar lista</button>
+      </h2>
+
+      <div id="fetchProgressMsg" class="alert alert-info hidden"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkSelectAll" />
+            Seleccionar todos (visibles)
+          </label>
+
+          <input type="text" id="searchInput" class="search-box" placeholder="Filtrar por nombre, origen o destino..." />
+
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkOnlyActive" checked />
+            Solo activos
+          </label>
+        </div>
+
+        <div class="counter-pill" id="selectionCounter">0 seleccionados de 0</div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px;">Sel.</th>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Salida</th>
+              <th>Llegada</th>
+              <th>Días que opera</th>
+              <th>Activo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="servicesTableBody">
+            <!-- Filas generadas dinámicamente -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PASO 3: ACTUALIZAR SELECCIONADOS -->
+    <section id="step3Card" class="card hidden">
+      <h2>Paso 3 — Configurar y Ejecutar Actualización</h2>
+
+      <div class="batch-controls">
+        <div class="form-group">
+          <label for="advanceDays">Días de reserva anticipada</label>
+          <input type="number" id="advanceDays" value="60" min="0" max="3650" />
+        </div>
+
+        <div class="form-group">
+          <label for="delayMs">Pausa entre llamadas (ms)</label>
+          <input type="number" id="delayMs" value="500" min="0" max="30000" step="100" />
+        </div>
+
+        <div class="form-group" style="justify-content:center;">
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkDryRun" checked />
+            Modo prueba (no enviar)
+          </label>
+        </div>
+
+      </div>
+
+      <div class="config-grid">
+        <!-- Días de la semana -->
+        <div class="config-section">
+          <h3>Días de la semana</h3>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chkForceDays" />
+            Cambiar los días de operación
+          </label>
+          <small>Si está desmarcado, cada servicio mantiene sus días actuales.</small>
+          <div id="daysBox" class="days-box hidden">
+            <label class="checkbox-label"><input type="checkbox" id="chkAllDays" /> <strong>Todos</strong></label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="0" /> Dom</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="1" /> Lun</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="2" /> Mar</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="3" /> Mié</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="4" /> Jue</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="5" /> Vie</label>
+            <label class="checkbox-label"><input type="checkbox" class="day-check" data-idx="6" /> Sáb</label>
+          </div>
+        </div>
+
+        <!-- API/OTAs -->
+        <div class="config-section">
+          <h3>API/OTAs</h3>
+          <select id="selApiOta">
+            <option value="keep" selected>Mantener el valor de cada servicio</option>
+            <option value="on">Activar en todos los seleccionados</option>
+            <option value="off">Desactivar en todos los seleccionados</option>
+          </select>
+          <small>Se envía en <code>config_flags.licence_5</code>.</small>
+        </div>
+
+        <!-- Aplicar a programados -->
+        <div class="config-section">
+          <h3>Aplicar a</h3>
+          <label class="checkbox-label"><input type="checkbox" id="chkApplySchedules" checked /> Regular Schedules</label>
+          <label class="checkbox-label"><input type="checkbox" id="chkApplyRc" checked /> RC Schedules</label>
+          <label class="checkbox-label" style="font-size:0.85rem;">
+            <input type="checkbox" id="chkFlagPhoneBlocking" />
+            Enviar <code>"phone_blocking": "1"</code>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="btnStartBatch" class="btn-primary">Actualizar seleccionados</button>
+        <button type="button" id="btnTestOne" class="btn-secondary">Probar con 1 servicio (envío real)</button>
+        <button type="button" id="btnStopBatch" class="btn-danger hidden">Detener</button>
+      </div>
+
+      <!-- Comparación actual vs. a enviar (modo prueba) -->
+      <div id="compareWrapper" class="hidden">
+        <h3 style="font-size:0.95rem; margin-top:16px;">Primer servicio seleccionado: actual vs. lo que se enviaría</h3>
+        <div id="compareBox"></div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div id="progressSection" class="progress-container hidden">
+        <div class="progress-bar-bg">
+          <div id="progressBarFill" class="progress-bar-fill"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted);">
+          <span id="progressText">0 / 0 procesados</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+
+      <!-- Resumen final -->
+      <div id="summaryBar" class="summary-bar hidden">
+        <div id="summaryText" style="font-weight:600;"></div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" id="btnRetryFailed" class="btn-secondary hidden">Reintentar los que fallaron</button>
+          <button type="button" id="btnDownloadCsv" class="btn-success">Descargar resultado CSV</button>
+        </div>
+      </div>
+
+      <!-- Vista previa en Modo Prueba -->
+      <div id="dryRunOutputWrapper" class="hidden">
+        <h3 style="font-size:0.95rem; margin-top:16px;">Payloads generados (Modo Prueba — No se enviaron peticiones):</h3>
+        <pre id="dryRunOutput" class="json-preview"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="modalTitle">Confirmar actualización</h3>
+      <p id="modalBody" style="color:#334155; font-size:0.95rem;"></p>
+      <div class="modal-actions">
+        <button type="button" id="btnModalCancel" class="btn-secondary">Cancelar</button>
+        <button type="button" id="btnModalConfirm" class="btn-primary">Confirmar y ejecutar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * CONSTANTES DE CONFIGURACIÓN DE ENDPOINTS Y HEADERS
+     * =========================================================================
+     */
+    const ENDPOINTS = {
+      LOGIN: "/api/v2/users/signin?is_system_side=false&locale=es",
+      SCHEDULES: "/api/v2/rm/schedules/",
+      UPDATE_SCHEDULING: "/api/v2/rm/services/update_scheduling_info?&locale=es"
+    };
+
+    // Headers permitidos por el navegador (se omiten headers prohibidos por Fetch API como User-Agent, Origin, Referer, Sec-*)
+    const COMMON_HEADERS = {
+      "accept": "application/json",
+      "accept-language": "es-ES,es;q=0.9",
+      "cache-control": "no-store",
+      "category_type": "1",
+      "x-api-key": "QHH79qF2fsWEx98pvNeZpQ"
+    };
+
+    const JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
+
+    /**
+     * =========================================================================
+     * MAPEO DE CHECKS DE KONNECT → BODY
+     * =========================================================================
+     * Días: record.weekly_schedule.licence_0 (Dom) ... licence_6 (Sáb)
+     * API/OTAs: record.config_flags.licence_5 (confirmado comparando curls)
+     */
+    const CLAVE_API_OTA = "licence_5";
+    const API_OTA_NOMBRE_LISTADO = "Web"; // nombre en allowed_booking_options del listado
+    const DAY_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+    // Valores base de config_flags (copiados del curl de Konnect).
+    // OJO: los flags que aún no están mapeados se envían con estos valores fijos.
+    const CONFIG_FLAGS_BASE = {
+      licence_0: "0",
+      licence_1: "1",
+      licence_2: "1",
+      licence_3: "1",
+      licence_4: "1",
+      licence_5: "1",
+      licence_6: "1",
+      licence_9: "1",
+      licence_11: "0",
+      licence_13: "0",
+      licence_14: "0",
+      licence_15: "0",
+      licence_17: "1",
+      licence_18: "1",
+      licence_10: "1"
+    };
+
+    // Posibles nombres de header donde Konnect/Devise/JWT devuelve el token
+    const TOKEN_HEADER_CANDIDATES = [
+      "authorization",
+      "access-token",
+      "x-auth-token",
+      "token",
+      "jwt"
+    ];
+
+    /**
+     * =========================================================================
+     * ESTADO EN MEMORIA (No se usa localStorage ni cookies)
+     * =========================================================================
+     */
+    let authToken = null;           // Token Bearer en memoria
+    let currentBaseUrl = "";        // URL base normalizada
+    let allServices = [];           // Lista completa deduplicada por id
+    let selectedIds = new Set();    // IDs seleccionados por el usuario
+    let rowStatusMap = new Map();   // id -> { state: 'pending'|'ok'|'err', message: string }
+    let isBatchRunning = false;
+    let stopRequested = false;
+
+    /**
+     * =========================================================================
+     * REFERENCIAS AL DOM
+     * =========================================================================
+     */
+    const el = {
+      sessionBadge: document.getElementById("sessionBadge"),
+      btnLogout: document.getElementById("btnLogout"),
+      step1Card: document.getElementById("step1Card"),
+      loginForm: document.getElementById("loginForm"),
+      baseUrl: document.getElementById("baseUrl"),
+      username: document.getElementById("username"),
+      password: document.getElementById("password"),
+      btnLogin: document.getElementById("btnLogin"),
+      manualTokenBox: document.getElementById("manualTokenBox"),
+      manualTokenInput: document.getElementById("manualTokenInput"),
+      btnUseManualToken: document.getElementById("btnUseManualToken"),
+      loginAlert: document.getElementById("loginAlert"),
+
+      step2Card: document.getElementById("step2Card"),
+      btnReloadServices: document.getElementById("btnReloadServices"),
+      fetchProgressMsg: document.getElementById("fetchProgressMsg"),
+      chkSelectAll: document.getElementById("chkSelectAll"),
+      searchInput: document.getElementById("searchInput"),
+      chkOnlyActive: document.getElementById("chkOnlyActive"),
+      selectionCounter: document.getElementById("selectionCounter"),
+      servicesTableBody: document.getElementById("servicesTableBody"),
+
+      step3Card: document.getElementById("step3Card"),
+      advanceDays: document.getElementById("advanceDays"),
+      delayMs: document.getElementById("delayMs"),
+      chkDryRun: document.getElementById("chkDryRun"),
+      btnStartBatch: document.getElementById("btnStartBatch"),
+      btnStopBatch: document.getElementById("btnStopBatch"),
+      chkFlagPhoneBlocking: document.getElementById("chkFlagPhoneBlocking"),
+      chkForceDays: document.getElementById("chkForceDays"),
+      daysBox: document.getElementById("daysBox"),
+      chkAllDays: document.getElementById("chkAllDays"),
+      dayChecks: Array.from(document.querySelectorAll(".day-check")),
+      selApiOta: document.getElementById("selApiOta"),
+      chkApplySchedules: document.getElementById("chkApplySchedules"),
+      chkApplyRc: document.getElementById("chkApplyRc"),
+      btnTestOne: document.getElementById("btnTestOne"),
+      compareWrapper: document.getElementById("compareWrapper"),
+      compareBox: document.getElementById("compareBox"),
+      progressSection: document.getElementById("progressSection"),
+      progressBarFill: document.getElementById("progressBarFill"),
+      progressText: document.getElementById("progressText"),
+      progressPercent: document.getElementById("progressPercent"),
+      summaryBar: document.getElementById("summaryBar"),
+      summaryText: document.getElementById("summaryText"),
+      btnRetryFailed: document.getElementById("btnRetryFailed"),
+      btnDownloadCsv: document.getElementById("btnDownloadCsv"),
+      dryRunOutputWrapper: document.getElementById("dryRunOutputWrapper"),
+      dryRunOutput: document.getElementById("dryRunOutput"),
+
+      confirmModal: document.getElementById("confirmModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      btnModalCancel: document.getElementById("btnModalCancel"),
+      btnModalConfirm: document.getElementById("btnModalConfirm")
+    };
+
+    /**
+     * =========================================================================
+     * UTILIDADES GENERALES
+     * =========================================================================
+     */
+    function normalizeBaseUrl(url) {
+      return url.trim().replace(/\/+$/, "");
+    }
+
+    function showAlert(container, message, type = "error") {
+      container.textContent = message;
+      container.className = `alert alert-${type}`;
+      container.classList.remove("hidden");
+    }
+
+    function hideAlert(container) {
+      container.classList.add("hidden");
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Extrae el token desde los headers de respuesta HTTP
+     */
+    function extractTokenFromHeaders(headers) {
+      for (const headerName of TOKEN_HEADER_CANDIDATES) {
+        const val = headers.get(headerName);
+        if (val && val.trim() !== "") {
+          // Si viene como "Bearer xxxxx", limpiamos el prefijo para guardarlo limpio
+          return val.replace(/^Bearer\s+/i, "").trim();
+        }
+      }
+      return null;
+    }
+
+    /**
+     * =========================================================================
+     * PASO 1: LÓGICA DE LOGIN
+     * =========================================================================
+     */
+    el.loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert(el.loginAlert);
+
+      currentBaseUrl = normalizeBaseUrl(el.baseUrl.value);
+      const loginValue = el.username.value.trim();
+      const passwordValue = el.password.value;
+
+      // Limpiamos el campo de contraseña inmediatamente de memoria visual tras capturar
+      el.password.value = "";
+
+      el.btnLogin.disabled = true;
+      el.btnLogin.textContent = "Ingresando...";
+
+      try {
+        const response = await fetch(`${currentBaseUrl}${ENDPOINTS.LOGIN}`, {
+          method: "POST",
+          headers: {
+            ...COMMON_HEADERS,
+            "content-type": JSON_CONTENT_TYPE
+          },
+          body: JSON.stringify({
+            user: {
+              login: loginValue,
+              password: passwordValue
+            }
+          })
+        });
+
+        let data = {};
+        try {
+          data = await response.json();
+        } catch (_) {
+          // Puede no haber JSON válido si es error de servidor
+        }
+
+        if (!response.ok || data.success === false) {
+          const apiMsg = data.message || (Array.isArray(data.errors) && data.errors.join(", ")) || `HTTP ${response.status}`;
+          throw new Error(`Credenciales inválidas o error del servidor: ${apiMsg}`);
+        }
+
+        // Intentar leer el token desde los headers de respuesta
+        const token = extractTokenFromHeaders(response.headers);
+
+        if (!token) {
+          el.manualTokenBox.classList.remove("hidden");
+          showAlert(
+            el.loginAlert,
+            "El login respondió correctamente (200 OK), pero el navegador no pudo leer el token del header de respuesta.\n" +
+            "Probablemente el servidor no expone ese header por CORS (falta 'Access-Control-Expose-Headers: Authorization' en la API).\n" +
+            "Puedes copiar el token desde las DevTools (pestaña Red -> Respuesta de signin) y pegarlo abajo para continuar.",
+            "warning"
+          );
+          return;
+        }
+
+        completeAuthentication(token);
+
+      } catch (err) {
+        const isNetworkOrCors = err instanceof TypeError;
+        const msg = isNetworkOrCors
+          ? "Error de red o bloqueo CORS al intentar conectar con la API. Verifica la URL, tu conexión o la política CORS del servidor."
+          : err.message;
+        showAlert(el.loginAlert, msg, "error");
+        el.manualTokenBox.classList.remove("hidden");
+      } finally {
+        el.btnLogin.disabled = false;
+        el.btnLogin.textContent = "Ingresar";
+      }
+    });
+
+    el.btnUseManualToken.addEventListener("click", () => {
+      const manual = el.manualTokenInput.value.replace(/^Bearer\s+/i, "").trim();
+      if (!manual) {
+        showAlert(el.loginAlert, "Por favor pega un token válido.", "warning");
+        return;
+      }
+      currentBaseUrl = normalizeBaseUrl(el.baseUrl.value);
+      el.manualTokenInput.value = "";
+      hideAlert(el.loginAlert);
+      completeAuthentication(manual);
+    });
+
+    function completeAuthentication(token) {
+      authToken = token;
+      el.sessionBadge.textContent = "Sesión activa";
+      el.sessionBadge.classList.add("active");
+      el.btnLogout.classList.remove("hidden");
+      el.step1Card.classList.add("hidden");
+      el.step2Card.classList.remove("hidden");
+      el.step3Card.classList.remove("hidden");
+      loadAllSchedules();
+    }
+
+    el.btnLogout.addEventListener("click", () => {
+      authToken = null;
+      allServices = [];
+      selectedIds.clear();
+      rowStatusMap.clear();
+      el.servicesTableBody.innerHTML = "";
+      el.sessionBadge.textContent = "Sin sesión";
+      el.sessionBadge.classList.remove("active");
+      el.btnLogout.classList.add("hidden");
+      el.step2Card.classList.add("hidden");
+      el.step3Card.classList.add("hidden");
+      el.step1Card.classList.remove("hidden");
+      hideAlert(el.loginAlert);
+    });
+
+    /**
+     * =========================================================================
+     * PASO 2: LISTADO PAGINADO DE SERVICIOS PROGRAMADOS
+     * =========================================================================
+     */
+    el.btnReloadServices.addEventListener("click", loadAllSchedules);
+
+    async function loadAllSchedules() {
+      if (!authToken) return;
+
+      el.btnReloadServices.disabled = true;
+      allServices = [];
+      selectedIds.clear();
+      rowStatusMap.clear();
+      renderTable();
+
+      const servicesById = new Map();
+      let currentPage = 1;
+      let totalPages = 1;
+
+      try {
+        do {
+          showAlert(
+            el.fetchProgressMsg,
+            `Cargando servicios programados... Página ${currentPage} de ${totalPages === 1 ? "?" : totalPages}`,
+            "info"
+          );
+
+          const params = new URLSearchParams({
+            search: "",
+            status: "0",
+            is_from_grc: "",
+            city_id: "",
+            schedule_ids: "",
+            page: String(currentPage),
+            items: "50", // Pedimos 50 por página manteniendo todos los parámetros del curl
+            scheduled_for: "",
+            custom_from_date: "",
+            custom_to_date: "",
+            origin: "",
+            destination: "",
+            locale: "es"
+          });
+
+          const response = await fetch(`${currentBaseUrl}${ENDPOINTS.SCHEDULES}?${params.toString()}`, {
+            method: "GET",
+            headers: {
+              ...COMMON_HEADERS,
+              "authorization": `Bearer ${authToken}`
+            }
+          });
+
+          if (response.status === 401) {
+            handleExpiredToken();
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(`Error al listar servicios (HTTP ${response.status})`);
+          }
+
+          const json = await response.json();
+          if (json.success === false) {
+            throw new Error(json.message || "La API devolvió success: false al listar.");
+          }
+
+          const data = json.data || {};
+          const pageServices = Array.isArray(data.services) ? data.services : [];
+
+          for (const svc of pageServices) {
+            if (svc && svc.id !== undefined) {
+              servicesById.set(svc.id, svc);
+            }
+          }
+
+          const pagination = data.pagination || {};
+          totalPages = Number(pagination.pages) || 1;
+          currentPage++;
+
+        } while (currentPage <= totalPages);
+
+        allServices = Array.from(servicesById.values());
+        hideAlert(el.fetchProgressMsg);
+        renderTable();
+
+      } catch (err) {
+        showAlert(el.fetchProgressMsg, `Error al obtener servicios: ${err.message}`, "error");
+      } finally {
+        el.btnReloadServices.disabled = false;
+      }
+    }
+
+    /**
+     * Filtra los servicios según el buscador de texto y el checkbox "Solo activos"
+     */
+    function getFilteredServices() {
+      const query = el.searchInput.value.trim().toLowerCase();
+      const onlyActive = el.chkOnlyActive.checked;
+
+      return allServices.filter(svc => {
+        if (onlyActive && !svc.is_active) return false;
+        if (!query) return true;
+
+        const name = (svc.name || "").toLowerCase();
+        const origin = (svc.origin_name || "").toLowerCase();
+        const dest = (svc.destination_name || "").toLowerCase();
+        return name.includes(query) || origin.includes(query) || dest.includes(query);
+      });
+    }
+
+    /**
+     * Formatea los días operativos desde weekly_schedule ("0" = Do ... "6" = Sa)
+     */
+    function formatOperatingDays(weeklySchedule) {
+      if (!weeklySchedule || typeof weeklySchedule !== "object") return "-";
+      const dayLabels = ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"];
+      const activePills = [];
+
+      for (let i = 0; i <= 6; i++) {
+        const dayObj = weeklySchedule[String(i)];
+        if (dayObj && dayObj.available === true) {
+          const label = dayObj.display_name || dayLabels[i];
+          activePills.push(`<span class="day-pill">${escapeHtml(label)}</span>`);
+        }
+      }
+      return activePills.length > 0 ? activePills.join("") : "<span style='color:#94a3b8'>Ninguno</span>";
+    }
+
+    function renderTable() {
+      const visibleServices = getFilteredServices();
+      el.servicesTableBody.innerHTML = "";
+
+      if (visibleServices.length === 0) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td colspan="10" style="text-align:center; padding:24px; color:#64748b;">No hay servicios que coincidan con el filtro.</td>`;
+        el.servicesTableBody.appendChild(tr);
+      } else {
+        const fragment = document.createDocumentFragment();
+
+        for (const svc of visibleServices) {
+          const tr = document.createElement("tr");
+          const isChecked = selectedIds.has(svc.id);
+          const statusInfo = rowStatusMap.get(svc.id);
+
+          let statusCellHtml = `<span style="color:#94a3b8;">—</span>`;
+          if (statusInfo) {
+            if (statusInfo.state === "pending") {
+              statusCellHtml = `<span class="status-badge status-pending">Procesando...</span>`;
+            } else if (statusInfo.state === "ok") {
+              statusCellHtml = `<span class="status-badge status-ok">OK</span> <small style="color:#166534;">${escapeHtml(statusInfo.message)}</small>`;
+            } else if (statusInfo.state === "err") {
+              statusCellHtml = `<span class="status-badge status-err">Error</span> <small style="color:#991b1b;">${escapeHtml(statusInfo.message)}</small>`;
+            }
+          }
+
+          tr.innerHTML = `
+            <td><input type="checkbox" class="row-checkbox" data-id="${svc.id}" ${isChecked ? "checked" : ""} /></td>
+            <td><strong>${escapeHtml(svc.id)}</strong></td>
+            <td>${escapeHtml(svc.name)}</td>
+            <td>${escapeHtml(svc.origin_name)}</td>
+            <td>${escapeHtml(svc.destination_name)}</td>
+            <td>${escapeHtml(svc.departure_time)}</td>
+            <td>${escapeHtml(svc.arrival_time)}</td>
+            <td>${formatOperatingDays(svc.weekly_schedule)}</td>
+            <td>
+              ${svc.is_active
+                ? '<span class="status-badge status-active">Sí</span>'
+                : '<span class="status-badge status-inactive">No</span>'}
+            </td>
+            <td id="status-cell-${svc.id}">${statusCellHtml}</td>
+          `;
+          fragment.appendChild(tr);
+        }
+
+        el.servicesTableBody.appendChild(fragment);
+      }
+
+      updateSelectionUI(visibleServices);
+    }
+
+    function updateSelectionUI(visibleServices = getFilteredServices()) {
+      const totalVisible = visibleServices.length;
+      const selectedInVisible = visibleServices.filter(s => selectedIds.has(s.id)).length;
+
+      el.selectionCounter.textContent = `${selectedIds.size} seleccionados de ${totalVisible} visibles (${allServices.length} totales)`;
+      el.chkSelectAll.checked = totalVisible > 0 && selectedInVisible === totalVisible;
+      el.chkSelectAll.indeterminate = selectedInVisible > 0 && selectedInVisible < totalVisible;
+    }
+
+    // Eventos de filtro y selección
+    el.searchInput.addEventListener("input", () => renderTable());
+    el.chkOnlyActive.addEventListener("change", () => renderTable());
+
+    el.chkSelectAll.addEventListener("change", (e) => {
+      const visibleServices = getFilteredServices();
+      if (e.target.checked) {
+        visibleServices.forEach(s => selectedIds.add(s.id));
+      } else {
+        visibleServices.forEach(s => selectedIds.delete(s.id));
+      }
+      renderTable();
+    });
+
+    el.servicesTableBody.addEventListener("change", (e) => {
+      if (e.target.classList.contains("row-checkbox")) {
+        const id = Number(e.target.dataset.id);
+        if (e.target.checked) {
+          selectedIds.add(id);
+        } else {
+          selectedIds.delete(id);
+        }
+        updateSelectionUI();
+      }
+    });
+
+    /**
+     * =========================================================================
+     * PASO 3: CONSTRUCCIÓN DE PAYLOAD Y EJECUCIÓN SECUENCIAL EN LOTE
+     * =========================================================================
+     */
+    /**
+     * Panel de días: mostrar/ocultar y check "Todos"
+     */
+    el.chkForceDays.addEventListener("change", () => {
+      el.daysBox.classList.toggle("hidden", !el.chkForceDays.checked);
+    });
+
+    el.chkAllDays.addEventListener("change", () => {
+      el.dayChecks.forEach(chk => { chk.checked = el.chkAllDays.checked; });
+    });
+
+    el.dayChecks.forEach(chk => chk.addEventListener("change", () => {
+      el.chkAllDays.checked = el.dayChecks.every(c => c.checked);
+    }));
+
+    // Días actuales del servicio: ["1","0",...] índice 0 = Domingo
+    function getCurrentDays(service) {
+      const ws = service.weekly_schedule || {};
+      return [0, 1, 2, 3, 4, 5, 6].map(i => (ws[String(i)] && ws[String(i)].available === true) ? "1" : "0");
+    }
+
+    // Días marcados en el panel
+    function getForcedDays() {
+      const vals = ["0", "0", "0", "0", "0", "0", "0"];
+      el.dayChecks.forEach(chk => {
+        if (chk.checked) vals[Number(chk.dataset.idx)] = "1";
+      });
+      return vals;
+    }
+
+    // Valor actual de API/OTAs del servicio ("1"/"0"), o null si el listado no lo trae
+    function getCurrentApiOta(service) {
+      const opts = service.allowed_booking_options || {};
+      if (opts[API_OTA_NOMBRE_LISTADO] === true) return "1";
+      if (opts[API_OTA_NOMBRE_LISTADO] === false) return "0";
+      return null;
+    }
+
+    // Valor de API/OTAs que se va a enviar según el selector
+    function getApiOtaToSend(service) {
+      const mode = el.selApiOta.value;
+      if (mode === "on") return "1";
+      if (mode === "off") return "0";
+      const actual = getCurrentApiOta(service);
+      return actual !== null ? actual : CONFIG_FLAGS_BASE[CLAVE_API_OTA];
+    }
+
+    function daysToText(vals) {
+      const txt = vals.map((v, i) => v === "1" ? DAY_LABELS[i] : null).filter(Boolean).join(" ");
+      return txt || "Ninguno";
+    }
+
+    function buildUpdatePayload(service, daysStr) {
+      const forceDays = el.chkForceDays.checked;
+      const dayVals = forceDays ? getForcedDays() : getCurrentDays(service);
+
+      const weeklySchedule = {};
+      dayVals.forEach((v, i) => { weeklySchedule[`licence_${i}`] = v; });
+
+      const configFlags = { ...CONFIG_FLAGS_BASE };
+      configFlags[CLAVE_API_OTA] = getApiOtaToSend(service);
+
+      return {
+        route_id: service.id,
+        scheduling_info_id: null,
+        rm_scheduling_info: {
+          name: `${String(service.name || "").trim()} - Custom SI`,
+          description: "Custom Scheduling Info",
+          allowed_advance_booking: Number(daysStr), // Konnect lo envía como número
+          phone_blocking_hours: null
+        },
+        data1: "1",
+        data2: "1",
+        data3: "1",
+        data6: "1",
+        data4: "1",
+        data5: "1",
+        record: {
+          weekly_schedule: weeklySchedule,
+          config_flags: configFlags
+        },
+        apply: {
+          schedules: el.chkApplySchedules.checked ? "1" : "0",
+          rc_schedules: el.chkApplyRc.checked ? "1" : "0"
+        },
+        scheduling_info: {
+          from_date: "",
+          to_date: ""
+        },
+        weekly_schedule: forceDays ? "1" : "0",
+        booking_options: "0",
+        cancellation_options: "0",
+        discount_options: "0",
+        phone_blocking: el.chkFlagPhoneBlocking.checked ? "1" : "0",
+        additional_options: "0"
+      };
+    }
+
+    // Modal de confirmación personalizado en HTML
+    function showConfirmModal(title, message, infoOnly = false) {
+      return new Promise((resolve) => {
+        el.modalTitle.textContent = title;
+        el.modalBody.textContent = message;
+        el.modalBody.style.whiteSpace = "pre-line";
+        el.btnModalCancel.classList.toggle("hidden", infoOnly);
+        el.btnModalConfirm.textContent = infoOnly ? "Entendido" : "Confirmar y ejecutar";
+        el.confirmModal.classList.remove("hidden");
+
+        const cleanup = (result) => {
+          el.confirmModal.classList.add("hidden");
+          el.btnModalConfirm.removeEventListener("click", onConfirm);
+          el.btnModalCancel.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+
+        const onConfirm = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        el.btnModalConfirm.addEventListener("click", onConfirm);
+        el.btnModalCancel.addEventListener("click", onCancel);
+      });
+    }
+
+    /**
+     * Valida el formulario. Devuelve los días o null si hay error (ya mostrado).
+     */
+    async function validateInputs(targetServices) {
+      if (targetServices.length === 0) {
+        await showConfirmModal("Sin selección", "Debes seleccionar al menos un servicio de la tabla antes de continuar.", true);
+        return null;
+      }
+      const days = el.advanceDays.value.trim();
+      if (days === "" || isNaN(Number(days)) || Number(days) < 0 || !Number.isInteger(Number(days))) {
+        await showConfirmModal("Valor inválido", "Ingresa un número entero válido de días de reserva anticipada.", true);
+        return null;
+      }
+      if (el.chkForceDays.checked && !el.dayChecks.some(c => c.checked)) {
+        await showConfirmModal("Días inválidos", "Marcaste \"Cambiar los días\" pero no elegiste ningún día.", true);
+        return null;
+      }
+      return days;
+    }
+
+    // Texto resumen de lo que se va a cambiar
+    function buildChangeSummary(count, days) {
+      const apiText = {
+        keep: "se mantiene el valor de cada servicio",
+        on: "se ACTIVA",
+        off: "se DESACTIVA"
+      }[el.selApiOta.value];
+      const diasText = el.chkForceDays.checked
+        ? `se cambian a: ${daysToText(getForcedDays())}`
+        : "se mantienen los de cada servicio";
+      const aplicar = [
+        el.chkApplySchedules.checked ? "Regular Schedules" : null,
+        el.chkApplyRc.checked ? "RC Schedules" : null
+      ].filter(Boolean).join(" y ") || "ninguno";
+
+      return `Vas a actualizar ${count} servicio(s):\n\n` +
+        `• Reserva anticipada → ${days} días\n` +
+        `• Días de operación → ${diasText}\n` +
+        `• API/OTAs → ${apiText}\n` +
+        `• Aplicar a programados → ${aplicar}`;
+    }
+
+    // Comparación del primer servicio: actual vs. a enviar
+    function renderComparison(service, days) {
+      const payload = buildUpdatePayload(service, days);
+      const actualDays = daysToText(getCurrentDays(service));
+      const sendDays = daysToText(DAY_LABELS.map((_, i) => payload.record.weekly_schedule[`licence_${i}`]));
+      const apiActual = getCurrentApiOta(service);
+      const apiActualText = apiActual === null ? "(no informado)" : (apiActual === "1" ? "Activado" : "Desactivado");
+      const apiSendText = payload.record.config_flags[CLAVE_API_OTA] === "1" ? "Activado" : "Desactivado";
+
+      const rows = [
+        ["Reserva anticipada", "(no viene en el listado)", `${days} días`, true],
+        ["Días de operación", actualDays, sendDays, actualDays !== sendDays],
+        ["API/OTAs", apiActualText, apiSendText, apiActualText !== apiSendText]
+      ];
+
+      el.compareBox.innerHTML = `
+        <p style="font-size:0.85rem; margin-top:6px;"><strong>[${escapeHtml(service.id)}] ${escapeHtml(service.name)}</strong> (${escapeHtml(service.origin_name)} → ${escapeHtml(service.destination_name)})</p>
+        <table class="compare-table">
+          <thead><tr><th>Campo</th><th>Actual</th><th>Se enviará</th></tr></thead>
+          <tbody>
+            ${rows.map(([campo, act, env, changed]) => `
+              <tr>
+                <td>${escapeHtml(campo)}</td>
+                <td>${escapeHtml(act)}</td>
+                <td class="${changed ? "changed" : ""}">${escapeHtml(env)}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+      el.compareWrapper.classList.remove("hidden");
+    }
+
+    el.btnStartBatch.addEventListener("click", async () => {
+      const targetServices = allServices.filter(s => selectedIds.has(s.id));
+      const days = await validateInputs(targetServices);
+      if (days === null) return;
+
+      const isDryRun = el.chkDryRun.checked;
+      const modeText = isDryRun ? "\n\n[MODO PRUEBA: no se enviará nada a la API]" : "";
+      const confirmed = await showConfirmModal(
+        "Confirmar actualización masiva",
+        buildChangeSummary(targetServices.length, days) + modeText
+      );
+
+      if (!confirmed) return;
+
+      await runBatchProcess(targetServices, days, isDryRun);
+    });
+
+    el.btnTestOne.addEventListener("click", async () => {
+      const targetServices = allServices.filter(s => selectedIds.has(s.id));
+      const days = await validateInputs(targetServices);
+      if (days === null) return;
+
+      const first = targetServices[0];
+      renderComparison(first, days);
+      const confirmed = await showConfirmModal(
+        "Probar con 1 servicio (ENVÍO REAL)",
+        buildChangeSummary(1, days) +
+        `\n\nServicio: [${first.id}] ${first.name}\n\nEsto SÍ se envía a la API, aunque esté marcado el modo prueba. ` +
+        "Después revisa ese servicio en Konnect antes de lanzar el resto."
+      );
+      if (!confirmed) return;
+
+      await runBatchProcess([first], days, false);
+    });
+
+    el.btnStopBatch.addEventListener("click", () => {
+      stopRequested = true;
+      el.btnStopBatch.disabled = true;
+      el.btnStopBatch.textContent = "Deteniendo...";
+    });
+
+    el.btnRetryFailed.addEventListener("click", async () => {
+      const failedServices = allServices.filter(s => {
+        const st = rowStatusMap.get(s.id);
+        return st && st.state === "err";
+      });
+
+      if (failedServices.length === 0) return;
+
+      const days = el.advanceDays.value.trim();
+      const confirmed = await showConfirmModal(
+        "Reintentar fallidos",
+        `Vas a reintentar ${failedServices.length} servicio(s) que fallaron con ${days} días de reserva anticipada.`
+      );
+      if (!confirmed) return;
+
+      await runBatchProcess(failedServices, days, el.chkDryRun.checked);
+    });
+
+    async function runBatchProcess(servicesQueue, daysStr, isDryRun) {
+      isBatchRunning = true;
+      stopRequested = false;
+
+      el.btnStartBatch.disabled = true;
+      el.btnTestOne.disabled = true;
+      el.btnReloadServices.disabled = true;
+      el.btnRetryFailed.classList.add("hidden");
+      if (servicesQueue.length > 1) el.compareWrapper.classList.add("hidden");
+      el.summaryBar.classList.add("hidden");
+      el.dryRunOutputWrapper.classList.add("hidden");
+      el.dryRunOutput.textContent = "";
+
+      if (!isDryRun) {
+        el.btnStopBatch.classList.remove("hidden");
+        el.btnStopBatch.disabled = false;
+        el.btnStopBatch.textContent = "Detener";
+      }
+
+      el.progressSection.classList.remove("hidden");
+      updateProgressBar(0, servicesQueue.length);
+
+      // Modo Prueba: solo genera y muestra los JSON
+      if (isDryRun) {
+        const previews = servicesQueue.map(svc => ({
+          servicio_id: svc.id,
+          servicio_nombre: svc.name,
+          endpoint: `${currentBaseUrl}${ENDPOINTS.UPDATE_SCHEDULING}`,
+          payload: buildUpdatePayload(svc, daysStr)
+        }));
+
+        el.dryRunOutput.textContent = JSON.stringify(previews, null, 2);
+        el.dryRunOutputWrapper.classList.remove("hidden");
+        renderComparison(servicesQueue[0], daysStr);
+        updateProgressBar(servicesQueue.length, servicesQueue.length);
+
+        isBatchRunning = false;
+        el.btnStartBatch.disabled = false;
+        el.btnTestOne.disabled = false;
+        el.btnReloadServices.disabled = false;
+        return;
+      }
+
+      // Ejecución real secuencial
+      const delay = Math.max(0, Number(el.delayMs.value) || 500);
+      let okCount = 0;
+      let errCount = 0;
+
+      for (let i = 0; i < servicesQueue.length; i++) {
+        if (stopRequested) break;
+
+        const svc = servicesQueue[i];
+        rowStatusMap.set(svc.id, { state: "pending", message: "" });
+        updateSingleRowStatusCell(svc.id);
+
+        const payload = buildUpdatePayload(svc, daysStr);
+
+        try {
+          const response = await fetch(`${currentBaseUrl}${ENDPOINTS.UPDATE_SCHEDULING}`, {
+            method: "POST",
+            headers: {
+              ...COMMON_HEADERS,
+              "content-type": JSON_CONTENT_TYPE,
+              "authorization": `Bearer ${authToken}`
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.status === 401) {
+            rowStatusMap.set(svc.id, { state: "err", message: "Token expirado (401)" });
+            updateSingleRowStatusCell(svc.id);
+            handleExpiredToken();
+            return;
+          }
+
+          let respData = {};
+          try {
+            respData = await response.json();
+          } catch (_) {
+            // Respuesta no JSON
+          }
+
+          if (response.ok && respData.success !== false) {
+            okCount++;
+            rowStatusMap.set(svc.id, {
+              state: "ok",
+              message: respData.message || "Actualizado"
+            });
+          } else {
+            errCount++;
+            const apiError = respData.message ||
+              (Array.isArray(respData.errors) && respData.errors.join(", ")) ||
+              `HTTP ${response.status}`;
+            rowStatusMap.set(svc.id, { state: "err", message: apiError });
+          }
+
+        } catch (err) {
+          errCount++;
+          rowStatusMap.set(svc.id, {
+            state: "err",
+            message: err.message || "Error de red/CORS"
+          });
+        }
+
+        updateSingleRowStatusCell(svc.id);
+        updateProgressBar(i + 1, servicesQueue.length);
+
+        // Pausa entre llamadas (excepto después de la última)
+        if (i < servicesQueue.length - 1 && !stopRequested && delay > 0) {
+          await sleep(delay);
+        }
+      }
+
+      // Finalización del lote
+      isBatchRunning = false;
+      el.btnStartBatch.disabled = false;
+      el.btnTestOne.disabled = false;
+      el.btnReloadServices.disabled = false;
+      el.btnStopBatch.classList.add("hidden");
+
+      const stoppedNote = stopRequested ? " (Detenido por el usuario)" : "";
+      el.summaryText.textContent = `Proceso finalizado${stoppedNote}: ${okCount} OK, ${errCount} con error.`;
+      el.summaryBar.classList.remove("hidden");
+
+      if (errCount > 0) {
+        el.btnRetryFailed.classList.remove("hidden");
+      }
+    }
+
+    function updateSingleRowStatusCell(serviceId) {
+      const cell = document.getElementById(`status-cell-${serviceId}`);
+      if (!cell) return;
+      const statusInfo = rowStatusMap.get(serviceId);
+      if (!statusInfo) return;
+
+      if (statusInfo.state === "pending") {
+        cell.innerHTML = `<span class="status-badge status-pending">Procesando...</span>`;
+      } else if (statusInfo.state === "ok") {
+        cell.innerHTML = `<span class="status-badge status-ok">OK</span> <small style="color:#166534;">${escapeHtml(statusInfo.message)}</small>`;
+      } else if (statusInfo.state === "err") {
+        cell.innerHTML = `<span class="status-badge status-err">Error</span> <small style="color:#991b1b;">${escapeHtml(statusInfo.message)}</small>`;
+      }
+    }
+
+    function updateProgressBar(processed, total) {
+      const pct = total > 0 ? Math.round((processed / total) * 100) : 0;
+      el.progressBarFill.style.width = `${pct}%`;
+      el.progressText.textContent = `${processed} / ${total} procesados`;
+      el.progressPercent.textContent = `${pct}%`;
+    }
+
+    function handleExpiredToken() {
+      isBatchRunning = false;
+      authToken = null;
+      el.btnStopBatch.classList.add("hidden");
+      el.btnStartBatch.disabled = false;
+      el.btnTestOne.disabled = false;
+      el.btnReloadServices.disabled = false;
+      el.sessionBadge.textContent = "Token expirado";
+      el.sessionBadge.classList.remove("active");
+      el.step1Card.classList.remove("hidden");
+      showAlert(
+        el.loginAlert,
+        "Tu sesión ha expirado (HTTP 401 Unauthorized). El proceso en lote se detuvo automáticamente. Por favor vuelve a iniciar sesión.",
+        "error"
+      );
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * =========================================================================
+     * DESCARGA DE RESULTADOS EN CSV
+     * =========================================================================
+     */
+    el.btnDownloadCsv.addEventListener("click", () => {
+      const headers = ["id", "nombre", "origen", "destino", "estado", "mensaje"];
+      const rows = [headers.join(",")];
+
+      for (const svc of allServices) {
+        const st = rowStatusMap.get(svc.id);
+        if (!st) continue; // Solo exporta los servicios que fueron procesados
+
+        const estadoLabel = st.state === "ok" ? "OK" : (st.state === "err" ? "ERROR" : "PENDIENTE");
+        const line = [
+          svc.id,
+          `"${String(svc.name || "").replace(/"/g, '""')}"`,
+          `"${String(svc.origin_name || "").replace(/"/g, '""')}"`,
+          `"${String(svc.destination_name || "").replace(/"/g, '""')}"`,
+          estadoLabel,
+          `"${String(st.message || "").replace(/"/g, '""')}"`
+        ];
+        rows.push(line.join(","));
+      }
+
+      // BOM UTF-8 para que Excel abra tildes y eñes correctamente
+      const csvContent = "\uFEFF" + rows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `konnect_actualizacion_reserva_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
